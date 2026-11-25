@@ -64,16 +64,24 @@ function EntriesPage() {
       category,
     };
 
-    // 3. Send the new entry to the backend.
+    // 3. Send the new entry to the backend. Stop if the save fails.
     try {
       const response = await fetch("http://localhost:3001/api/entries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newEntry),
       });
-      if (!response.ok) throw new Error("Could not save entry");
+
+      if (!response.ok) {
+        setMessage(
+          response.status === 400
+            ? "Could not save the entry. Check your input."
+            : "The server could not save the entry. Please try again."
+        );
+        return;
+      }
     } catch {
-      setMessage("Saving failed. Please try again.");
+      setMessage("Could not confirm the save. Check the connection and reload the list before trying again.");
       return;
     }
 

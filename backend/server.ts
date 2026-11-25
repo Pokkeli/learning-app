@@ -4,6 +4,8 @@ import cors from "cors";
 import mysql from "mysql2/promise";
 import type { RowDataPacket, ResultSetHeader } from "mysql2";
 
+import { isValidConfidence, isNonBlankString } from "./validation.js";
+
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -36,12 +38,12 @@ app.get("/api/entries", async (req, res) => {
 app.post("/api/entries", async (req, res) => {
   const { topic, date, learned, confidence, category } = req.body;
 
-  if (typeof topic !== "string" || !topic.trim() ||
+  if (!isNonBlankString(topic) ||
       typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-      typeof learned !== "string" || !learned.trim() ||
-      !Number.isInteger(confidence) || confidence < 1 || confidence > 5 ||
-      typeof category !== "string" || !category.trim()) {
-    return res.status(400).json({ error: "Invalid learning entry" });
+      !isNonBlankString(learned) ||
+      !isValidConfidence(confidence) ||
+      !isNonBlankString(category)) {
+      return res.status(400).json({ error: "Invalid learning entry" });
   }
 
   try {
