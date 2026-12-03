@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import LearningEntry from "../components/LearningEntry";
 import { useLearningStore } from "../store/useLearningStore";
-import { loadEntries } from "../api/entries";
+import { loadEntries, API_URL } from "../api/entries";
 
 
 function EntriesPage() {
@@ -66,7 +66,7 @@ function EntriesPage() {
 
     // 3. Send the new entry to the backend. Stop if the save fails.
     try {
-      const response = await fetch("http://localhost:3001/api/entries", {
+            const response = await fetch(API_URL + "/api/entries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newEntry),

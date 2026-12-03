@@ -3,16 +3,18 @@ import express from "express";
 import cors from "cors";
 import mysql from "mysql2/promise";
 import type { RowDataPacket, ResultSetHeader } from "mysql2";
+import path from "node:path";
 
 import { isValidConfidence, isNonBlankString } from "./validation.js";
 
 const app = express();
 app.use(cors());
 app.use(express.json());
-const PORT = 3001;
+const PORT = Number(process.env.PORT ?? 3001);
 
 const pool = mysql.createPool({
   host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT ?? 3306),
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
@@ -60,6 +62,17 @@ app.post("/api/entries", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+if (process.env.NODE_ENV === "production") {
+  app.use("/api", (_req, res) => {
+    res.status(404).json({ error: "API endpoint not found" });
+  });
+  const frontendDirectory = path.resolve(process.cwd(), "../dist");
+  app.use(express.static(frontendDirectory));
+  app.get(/.*/, (_req, res) => {
+    res.sendFile("index.html", { root: frontendDirectory });
+  });
+}
+
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`Backend running at http://localhost:${PORT}`);
 });
