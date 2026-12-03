@@ -52,3 +52,58 @@ I also changed the confidence rule to `value <= 10` to check that the test can f
 | Confidence = 100 (curl) | HTTP 400 and no database write | 400, not saved | Pass |
 | Missing `learned` (curl) | HTTP 400 and no database write | 400, not saved | Pass |
 | Stop Express and submit a valid form | Useful error and unchanged entry list | Error message shown, list unchanged | Pass |
+
+## Build & Release
+
+**Public URL:** https://learning-app-mtci.onrender.com
+
+### Where it runs
+
+| Component | Where it runs |
+|---|---|
+| React build (frontend) | Render Web Service, served by Express |
+| Express API (backend) | Same Render Web Service |
+| MariaDB database | Filess.io |
+
+In production, Express serves both the API (`/api/entries`) and the React build (`dist/`) from the same address. Other addresses get `index.html`, so React Router pages also work after a refresh.
+
+### Environment variables
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `VITE_API_URL` | Frontend `.env` (local only) | Backend address, `http://localhost:3001`. Not set on Render, so the frontend uses its own address. |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | `backend/.env` and Render | Database connection |
+| `NODE_ENV` | Render | Set to `production` so Express serves the React build |
+| `PORT` | Render (set automatically) | Port Express listens on. Defaults to 3001 locally. |
+
+The real values are not in GitHub. See `.env.example` and `backend/.env.example`.
+
+### Local setup
+
+```
+npm install
+npm --prefix backend install
+```
+
+Copy `.env.example` to `.env` and `backend/.env.example` to `backend/.env`, then fill in the values. Run `npm run dev` in `backend/` and in the root folder.
+
+### Build and start
+
+```
+npm run build      # creates dist/
+npm run preview    # optional: view the build locally
+npm start          # starts Express from backend/
+```
+
+Render settings:
+- **Build command:** `npm ci --include=dev && npm --prefix backend ci --include=dev && npm run build`
+- **Start command:** `npm start`
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Home and Entries open, also after refresh | Pass |
+| Entries load from Filess.io | Pass |
+| New entry saves and stays after refresh | Pass |
+| Invalid input is rejected | Pass (form shows "All fields must be filled") |
